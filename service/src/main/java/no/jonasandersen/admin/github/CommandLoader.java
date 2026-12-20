@@ -1,6 +1,5 @@
 package no.jonasandersen.admin.github;
 
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -16,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 @Service
 public class CommandLoader {

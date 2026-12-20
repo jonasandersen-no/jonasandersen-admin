@@ -1,11 +1,9 @@
 package no.jonasandersen.admin.adapter.out.store;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.Instant;
 import java.util.UUID;
 import no.jonasandersen.admin.domain.Event;
+import tools.jackson.databind.json.JsonMapper;
 
 public class EventDto<EVENT extends Event> {
   private final UUID aggRootId; // ID for the Aggregate Root
@@ -45,10 +43,8 @@ public class EventDto<EVENT extends Event> {
 
   public static <EVENT extends Event> EventDto<EVENT> from(
       UUID aggRootId, long version, EVENT event) {
-    ObjectMapper objectMapper = new ObjectMapper();
-    objectMapper.registerModule(new JavaTimeModule());
+    JsonMapper objectMapper = new JsonMapper();
 
-    try {
       String json = objectMapper.writeValueAsString(event);
       String fullyQualifiedClassName = event.getClass().getName();
       if (fullyQualifiedClassName == null) {
@@ -56,22 +52,16 @@ public class EventDto<EVENT extends Event> {
             "Unknown event class: " + event.getClass().getSimpleName());
       }
       return new EventDto<>(aggRootId, version, fullyQualifiedClassName, json);
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
-    }
   }
 
   @SuppressWarnings("unchecked")
   public EVENT toDomain() {
-    ObjectMapper objectMapper = new ObjectMapper();
-    objectMapper.registerModule(new JavaTimeModule());
+    JsonMapper objectMapper = new JsonMapper();
 
     try {
       Class<EVENT> valueType = (Class<EVENT>) Class.forName(eventType);
       return objectMapper.readValue(json, valueType);
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException("Problem converting JSON: " + json + " to " + eventType, e);
-    } catch (ClassNotFoundException e) {
+    }  catch (ClassNotFoundException e) {
       throw new RuntimeException(e);
     }
   }
