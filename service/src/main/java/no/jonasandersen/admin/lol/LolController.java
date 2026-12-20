@@ -33,7 +33,7 @@ public class LolController {
 
   @GetMapping("/champions")
   @Cacheable(value = "champions")
- public List<String> champions() {
+  public List<String> champions() {
     return fetchChampions.fetchChampionNames();
   }
 }
