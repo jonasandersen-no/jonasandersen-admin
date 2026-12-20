@@ -10,7 +10,7 @@
 
   <groupId>no.jonasandersen.admin</groupId>
   <artifactId>jonasandersen-admin-parent</artifactId>
-  <version>94-SNAPSHOT</version>
+  <version>95-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <modules>
