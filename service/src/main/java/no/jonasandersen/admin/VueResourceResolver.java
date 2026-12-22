@@ -23,6 +23,9 @@ public class VueResourceResolver implements ResourceResolver {
   @Override
   public Resource resolveResource(HttpServletRequest request, String requestPath,
       List<? extends Resource> locations, ResourceResolverChain chain) {
+    if (requestPath.equals("api") || requestPath.startsWith("api/")) {
+      return null;
+    }
     logger.debug("Resolving resource {}", requestPath);
     return getResource();
   }

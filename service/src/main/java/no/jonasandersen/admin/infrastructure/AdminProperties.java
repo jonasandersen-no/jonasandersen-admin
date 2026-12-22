@@ -29,18 +29,23 @@ public record AdminProperties(
   }
 
   @Valid
-  public record Actuator(@NotNull String username, @NotNull String password) {}
+  public record Actuator(@NotNull String username, @NotNull String password) {
+
+  }
 
   @Valid
-  public record Discord(@NotNull String token) {}
+  public record Discord(@NotNull String token) {
+
+  }
 
   @Valid
-  public record Minecraft(Andersen andersen) {
+  public record Minecraft(String hostname, String password) {
 
-    public record Andersen(String username, String password, String hostname) {}
   }
 
   @Valid
   public record WebAuthn(
-      @NotNull String rpId, @NotNull String rpName, @NotNull List<String> allowedOrigins) {}
+      @NotNull String rpId, @NotNull String rpName, @NotNull List<String> allowedOrigins) {
+
+  }
 }

@@ -10,8 +10,8 @@ import org.springframework.context.annotation.Configuration;
 class MinecraftConfig {
 
   @Bean
-  RecurringTask<Void> syncRecurringTask(SyncTask syncTask) {
-    return Tasks.recurring("rsync-andersen-minecraft", FixedDelay.ofHours(1))
+  RecurringTask<Void> syncRecurringTask() {
+    return Tasks.recurring("rsync-andersen-minecraft", FixedDelay.ofSeconds(1))
         .execute(
             (taskInstance, executionContext) -> {
 //              syncTask.executeSyncTask(executionContext.getExecution().getExecutionTime());
