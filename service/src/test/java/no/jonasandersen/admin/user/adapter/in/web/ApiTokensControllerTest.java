@@ -55,6 +55,44 @@ class ApiTokensControllerTest {
     assertThat(body.getName()).isEqualTo(NAME);
     assertThat(body.getToken()).isEqualTo(SECRET);
     assertThat(body.getCreatedAt()).isEqualTo(createdAt.atOffset(ZoneOffset.UTC));
+    assertThat(body.getExpiresAt().get()).isEqualTo(expiresAt.atOffset(ZoneOffset.UTC));
+  }
+
+  @Test
+  void createsNeverExpiringToken() {
+    authenticateUser();
+    UUID id = UUID.randomUUID();
+    Instant createdAt = Instant.parse("2025-01-01T00:00:00Z");
+    ApiToken token = ApiToken.reconstitute(id, NAME, "a".repeat(64), 42L, createdAt, null, null, null);
+    when(tokenService.createToken(USERNAME, NAME, null))
+        .thenReturn(new ApiTokenService.CreatedApiToken(token, SECRET));
+
+    var response = controller.createApiToken(new CreateApiTokenRequest(NAME, null));
+
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    assertThat(Objects.requireNonNull(response.getBody()).getExpiresAt().get()).isNull();
+  }
+
+  @Test
+  void listsExpirationAndNeverExpirationInsteadOfRevocationTime() {
+    authenticateUser();
+    Instant createdAt = Instant.parse("2025-01-01T00:00:00Z");
+    Instant expiresAt = Instant.parse("2026-01-01T00:00:00Z");
+    Instant revokedAt = Instant.parse("2025-06-01T00:00:00Z");
+    ApiToken expiring =
+        ApiToken.reconstitute(UUID.randomUUID(), NAME, "a".repeat(64), 42L, createdAt, expiresAt, null, revokedAt);
+    ApiToken neverExpiring =
+        ApiToken.reconstitute(UUID.randomUUID(), "Never", "b".repeat(64), 42L, createdAt, null, null, null);
+    when(tokenService.listTokensForUser(USERNAME)).thenReturn(List.of(expiring, neverExpiring));
+
+    var response = controller.getApiTokens();
+
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    List<no.jonasandersen.admin.generated.model.GetApiTokenResponse> tokens =
+        Objects.requireNonNull(response.getBody());
+    assertThat(tokens).hasSize(2);
+    assertThat(tokens.get(0).getExpiresAt().get()).isEqualTo(expiresAt.atOffset(ZoneOffset.UTC));
+    assertThat(tokens.get(1).getExpiresAt().get()).isNull();
   }
 
   @Test

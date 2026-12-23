@@ -14,6 +14,16 @@ mvn clean package
 java -jar -Dspring.profiles.active=dev admin-app/target/admin-app-
 ```
 
+## API tokens
+
+Use an API token as a bearer credential by sending it in the `Authorization` header:
+
+```http
+Authorization: Bearer <api-token>
+```
+
+The API looks up the token's owner on each request and uses that user's current authorities. Revoked, expired, unknown, and disabled-owner tokens are rejected. Tokens without an expiration remain valid until revoked or deleted; `/api/admin/**` still requires the `ADMIN` authority.
+
 Docker image configuration. Use to toggle between native image and jvm image.
 
 ```xml

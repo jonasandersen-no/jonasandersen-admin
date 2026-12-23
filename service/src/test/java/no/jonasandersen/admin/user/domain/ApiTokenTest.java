@@ -29,6 +29,13 @@ class ApiTokenTest {
   }
 
   @Test
+  void createsTokenWithoutExpiration() {
+    ApiToken token = ApiToken.create(NAME, HASH, 42L, CREATED_AT, null);
+
+    assertThat(token.expiresAt()).isNull();
+  }
+
+  @Test
   void rejectsInvalidTokenData() {
     assertThatThrownBy(() -> ApiToken.create(NAME, "raw-token", 42L, CREATED_AT, EXPIRES_AT))
         .isInstanceOf(IllegalArgumentException.class);

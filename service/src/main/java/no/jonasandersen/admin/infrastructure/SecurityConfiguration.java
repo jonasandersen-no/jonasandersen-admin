@@ -12,7 +12,10 @@ import org.springframework.security.authentication.AuthenticationEventPublisher;
 import org.springframework.security.authentication.DefaultAuthenticationEventPublisher;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
 import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -28,6 +31,41 @@ import org.springframework.security.web.webauthn.management.UserCredentialReposi
 @Profile("!integration")
 @EnableWebSecurity
 class SecurityConfiguration {
+
+  @Bean
+  @Order(1)
+  SecurityFilterChain apiBearerSecurityFilterChain(
+      HttpSecurity http, OpaqueTokenIntrospector tokenIntrospector) throws Exception {
+    http.securityMatcher(
+            request -> {
+              String path = request.getRequestURI().substring(request.getContextPath().length());
+              return (path.equals("/api") || path.startsWith("/api/"))
+                  && request.getHeader("Authorization") != null;
+            })
+        .authorizeHttpRequests(
+            authorizeRequests ->
+                authorizeRequests
+                    .requestMatchers("/api/public/**")
+                    .permitAll()
+                    .requestMatchers("/api/admin/**")
+                    .hasRole("ADMIN")
+                    .requestMatchers("/api/**")
+                    .authenticated()
+                    .anyRequest()
+                    .authenticated())
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .csrf(AbstractHttpConfigurer::disable)
+        .exceptionHandling(
+            exceptions ->
+                exceptions.authenticationEntryPoint(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        .oauth2ResourceServer(
+            resourceServer ->
+                resourceServer.opaqueToken(
+                    opaqueToken -> opaqueToken.introspector(tokenIntrospector)));
+    return http.build();
+  }
 
   @Bean
   @Order(2)

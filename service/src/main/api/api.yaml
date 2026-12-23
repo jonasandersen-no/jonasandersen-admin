@@ -40,6 +40,18 @@ paths:
               schema:
                 $ref: user-response.yaml
   /api-tokens:
+    get:
+      tags: [ API Tokens ]
+      description: Lists api tokens for the authenticated user.
+      operationId: getApiTokens
+      responses:
+        '200':
+          description: Lists all api tokens.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetApiTokenResponses'
+
     post:
       tags: [ API Tokens ]
       description: Creates an API token for the authenticated user. The token secret is returned only once.
@@ -82,6 +94,28 @@ paths:
           description: No token with that ID is owned by the authenticated user.
 components:
   schemas:
+    GetApiTokenResponses:
+      type: array
+      items:
+        $ref: '#/components/schemas/GetApiTokenResponse'
+
+    GetApiTokenResponse:
+      type: object
+      required: [ id, name, createdAt, expiresAt ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: The time after which the token is no longer valid, or null if it never expires.
     CreateApiTokenRequest:
       type: object
       required: [ name, expiresAt ]
@@ -94,7 +128,8 @@ components:
         expiresAt:
           type: string
           format: date-time
-          description: The time after which the token is no longer valid.
+          nullable: true
+          description: The time after which the token is no longer valid, or null if it never expires.
     CreateApiTokenResponse:
       type: object
       required: [ id, name, token, createdAt, expiresAt ]
@@ -113,5 +148,7 @@ components:
         expiresAt:
           type: string
           format: date-time
+          nullable: true
+          description: The time after which the token is no longer valid, or null if it never expires.
   examples: { }
   parameters: { }

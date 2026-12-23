@@ -1,11 +1,15 @@
 package no.jonasandersen.admin.user.adapter.in.web;
 
+import jakarta.validation.Valid;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import no.jonasandersen.admin.generated.api.ApiTokensApi;
 import no.jonasandersen.admin.generated.model.CreateApiTokenRequest;
 import no.jonasandersen.admin.generated.model.CreateApiTokenResponse;
+import no.jonasandersen.admin.generated.model.GetApiTokenResponse;
 import no.jonasandersen.admin.user.application.ApiTokenService;
+import no.jonasandersen.admin.user.domain.ApiToken;
 import no.jonasandersen.admin.user.domain.UserNotFoundException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -35,11 +39,12 @@ public class ApiTokensController implements ApiTokensApi {
     }
 
     try {
+      var expiresAt = createApiTokenRequest.getExpiresAt().orElse(null);
       ApiTokenService.CreatedApiToken createdToken =
           tokenService.createToken(
               username,
               createApiTokenRequest.getName(),
-              createApiTokenRequest.getExpiresAt().toInstant());
+              expiresAt == null ? null : expiresAt.toInstant());
       var token = createdToken.token();
       CreateApiTokenResponse response =
           new CreateApiTokenResponse(
@@ -47,7 +52,7 @@ public class ApiTokensController implements ApiTokensApi {
               token.name(),
               createdToken.secret(),
               token.createdAt().atOffset(ZoneOffset.UTC),
-              token.expiresAt().atOffset(ZoneOffset.UTC));
+              token.expiresAt() == null ? null : token.expiresAt().atOffset(ZoneOffset.UTC));
       return ResponseEntity.status(HttpStatus.CREATED)
           .cacheControl(CacheControl.noStore())
           .body(response);
@@ -70,6 +75,32 @@ public class ApiTokensController implements ApiTokensApi {
       return ResponseEntity.notFound().build();
     }
     return ResponseEntity.noContent().build();
+  }
+
+
+  @Override
+  public ResponseEntity<List<GetApiTokenResponse>> getApiTokens() {
+    String username = authenticatedUsername();
+    if (username == null) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    List<ApiToken> apiTokens = tokenService.listTokensForUser(username);
+
+    List<GetApiTokenResponse> response =
+        apiTokens.stream()
+            .map(
+                apiToken ->
+                    new GetApiTokenResponse(
+                        apiToken.id(),
+                        apiToken.name(),
+                        apiToken.createdAt().atOffset(ZoneOffset.UTC),
+                        apiToken.expiresAt() == null
+                            ? null
+                            : apiToken.expiresAt().atOffset(ZoneOffset.UTC)))
+            .toList();
+    return ResponseEntity.ok(response);
+
   }
 
   private static String authenticatedUsername() {

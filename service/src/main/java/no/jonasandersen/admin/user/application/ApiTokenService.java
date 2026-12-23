@@ -1,14 +1,12 @@
 package no.jonasandersen.admin.user.application;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import no.jonasandersen.admin.user.ApiTokenHash;
 import no.jonasandersen.admin.user.application.port.ApiTokenRepository;
 import no.jonasandersen.admin.user.application.port.UserRepository;
 import no.jonasandersen.admin.user.domain.ApiToken;
@@ -34,7 +32,7 @@ public class ApiTokenService {
   public CreatedApiToken createToken(String username, String name, Instant expiresAt) {
     Objects.requireNonNull(username, "username must not be null");
     Instant createdAt = Instant.now();
-    if (expiresAt == null || !expiresAt.isAfter(createdAt)) {
+    if (expiresAt != null && !expiresAt.isAfter(createdAt)) {
       throw new IllegalArgumentException("expiresAt must be in the future");
     }
 
@@ -44,7 +42,8 @@ public class ApiTokenService {
     }
 
     String secret = generateSecret();
-    ApiToken token = ApiToken.create(name, hashSecret(secret), ownerId, createdAt, expiresAt);
+    ApiToken token = ApiToken.create(name, ApiTokenHash.hashSecret(secret), ownerId, createdAt,
+        expiresAt);
     ApiToken persistedToken = tokenRepository.save(token);
     if (persistedToken.id() == null) {
       throw new IllegalStateException("persisted API token must have an ID");
@@ -65,13 +64,11 @@ public class ApiTokenService {
     return Base64.getUrlEncoder().withoutPadding().encodeToString(secretBytes);
   }
 
-  private static String hashSecret(String secret) {
-    try {
-      byte[] digest = MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest);
-    } catch (NoSuchAlgorithmException exception) {
-      throw new IllegalStateException("SHA-256 is not available", exception);
-    }
+
+  public List<ApiToken> listTokensForUser(String username) {
+    Long ownerId = userRepository.getIdByEmail(username);
+
+    return tokenRepository.findAllByOwnerId(ownerId);
   }
 
   public record CreatedApiToken(ApiToken token, String secret) {

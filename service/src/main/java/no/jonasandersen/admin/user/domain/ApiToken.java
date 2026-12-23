@@ -30,8 +30,8 @@ public final class ApiToken {
     this.tokenHash = validateHash(tokenHash);
     this.ownerId = Objects.requireNonNull(ownerId, "ownerId must not be null");
     this.createdAt = Objects.requireNonNull(createdAt, "createdAt must not be null");
-    this.expiresAt = Objects.requireNonNull(expiresAt, "expiresAt must not be null");
-    if (!expiresAt.isAfter(createdAt)) {
+    this.expiresAt = expiresAt;
+    if (expiresAt != null && !expiresAt.isAfter(createdAt)) {
       throw new IllegalArgumentException("expiresAt must be after createdAt");
     }
     validateOptionalTimestamp(lastUsedAt, "lastUsedAt");

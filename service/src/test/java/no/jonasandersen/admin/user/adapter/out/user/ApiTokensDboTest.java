@@ -39,6 +39,16 @@ class ApiTokensDboTest {
   }
 
   @Test
+  void mapsTokenWithoutExpirationToAndFromDatabaseObject() {
+    UserDbo owner = persistedOwner(42L);
+    ApiToken token = ApiToken.create(NAME, HASH, owner.getId(), CREATED_AT, null);
+
+    ApiToken mapped = new ApiTokensDbo(token, owner).toDomain();
+
+    assertThat(mapped.expiresAt()).isNull();
+  }
+
+  @Test
   void rejectsOwnerIdMismatch() {
     ApiToken token = ApiToken.create(NAME, HASH, 42L, CREATED_AT, EXPIRES_AT);
 

@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useAuthStore } from '@/stores/auth'
+import {ref} from 'vue'
+import {useAuthStore} from '@/stores/auth'
 import PasskeyRegistration from '@/components/PasskeyRegistration.vue'
+import ApiTokens from "@/components/ApiTokens.vue";
 
-type Tab = 'profile' | 'security'
+type Tab = 'profile' | 'api-tokens' | 'security'
 
 const auth = useAuthStore()
 const activeTab = ref<Tab>('profile')
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: 'profile', label: 'Profile' },
-  { id: 'security', label: 'Security' },
+  {id: 'profile', label: 'Profile'},
+  {id: 'api-tokens', label: 'API Tokens'},
+  {id: 'security', label: 'Security'},
 ]
 </script>
 
@@ -20,12 +22,12 @@ const tabs: { id: Tab; label: string }[] = [
 
     <nav class="settings-view__tabs">
       <button
-        v-for="tab in tabs"
-        :key="tab.id"
-        type="button"
-        class="settings-view__tab"
-        :class="{ 'settings-view__tab--active': activeTab === tab.id }"
-        @click="activeTab = tab.id"
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          class="settings-view__tab"
+          :class="{ 'settings-view__tab--active': activeTab === tab.id }"
+          @click="activeTab = tab.id"
       >
         {{ tab.label }}
       </button>
@@ -35,8 +37,12 @@ const tabs: { id: Tab; label: string }[] = [
       <p>Username: {{ auth.user?.username }}</p>
     </div>
 
+    <div v-else-if="activeTab === 'api-tokens'" class="settings-view__panel">
+      <ApiTokens/>
+    </div>
+
     <div v-else-if="activeTab === 'security'" class="settings-view__panel">
-      <PasskeyRegistration />
+      <PasskeyRegistration/>
     </div>
   </section>
 </template>
@@ -46,7 +52,10 @@ const tabs: { id: Tab; label: string }[] = [
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  max-width: 480px;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  box-sizing: border-box;
 }
 
 .settings-view__tabs {
@@ -75,5 +84,6 @@ const tabs: { id: Tab; label: string }[] = [
 .settings-view__panel {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 </style>

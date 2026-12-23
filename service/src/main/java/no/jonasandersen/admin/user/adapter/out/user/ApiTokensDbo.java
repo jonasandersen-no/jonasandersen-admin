@@ -34,7 +34,7 @@ class ApiTokensDbo {
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
 
-  @Column(name = "expires_at", nullable = false)
+  @Column(name = "expires_at")
   private Instant expiresAt;
 
   @Column(name = "last_used_at")

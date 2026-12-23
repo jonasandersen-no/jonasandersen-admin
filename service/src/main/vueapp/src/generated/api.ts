@@ -45,7 +45,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** @description Lists api tokens for the authenticated user. */
+        get: operations["getApiTokens"];
         put?: never;
         /** @description Creates an API token for the authenticated user. The token secret is returned only once. */
         post: operations["createApiToken"];
@@ -76,14 +77,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        GetApiTokenResponses: components["schemas"]["GetApiTokenResponse"][];
+        GetApiTokenResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description The time after which the token is no longer valid, or null if it never expires.
+             */
+            expiresAt: string | null;
+        };
         CreateApiTokenRequest: {
             /** @description A display name for the token. */
             name: string;
             /**
              * Format: date-time
-             * @description The time after which the token is no longer valid.
+             * @description The time after which the token is no longer valid, or null if it never expires.
              */
-            expiresAt: string;
+            expiresAt: string | null;
         };
         CreateApiTokenResponse: {
             /** Format: uuid */
@@ -93,8 +107,11 @@ export interface components {
             token: string;
             /** Format: date-time */
             createdAt: string;
-            /** Format: date-time */
-            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description The time after which the token is no longer valid, or null if it never expires.
+             */
+            expiresAt: string | null;
         };
         /** PingResponse */
         "ping-response": {
@@ -154,6 +171,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["user-response"];
+                };
+            };
+        };
+    };
+    getApiTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lists all api tokens. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetApiTokenResponses"];
                 };
             };
         };

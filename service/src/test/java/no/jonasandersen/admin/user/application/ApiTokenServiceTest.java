@@ -84,6 +84,28 @@ class ApiTokenServiceTest {
   }
 
   @Test
+  void createsTokenWithoutExpiration() {
+    when(tokenRepository.save(any(ApiToken.class)))
+        .thenAnswer(
+            invocation -> {
+              ApiToken token = invocation.getArgument(0);
+              return ApiToken.reconstitute(
+                  UUID.randomUUID(),
+                  token.name(),
+                  token.tokenHash(),
+                  token.ownerId(),
+                  token.createdAt(),
+                  token.expiresAt(),
+                  token.lastUsedAt(),
+                  token.revokedAt());
+            });
+
+    CreatedApiToken created = service.createToken(USERNAME, NAME, null);
+
+    assertThat(created.token().expiresAt()).isNull();
+  }
+
+  @Test
   void rejectsUnknownOwner() {
     when(userRepository.getIdByEmail(USERNAME)).thenReturn(null);
 
