@@ -36,7 +36,7 @@
     <spring-cloud.version>2026.0.1</spring-cloud.version>
     <jte.version>3.1.10</jte.version>
     <occurrent.version>0.34.0</occurrent.version>
-    <uuid-generator.version>5.2.0</uuid-generator.version>
+    <uuid-generator.version>5.2.1</uuid-generator.version>
     <springdoc.version>3.3.0</springdoc.version>
     <jresult.version>0.0.4</jresult.version>
     <instancio.version>6.2.2</instancio.version>
