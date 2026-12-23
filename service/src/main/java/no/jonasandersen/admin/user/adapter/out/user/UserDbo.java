@@ -7,8 +7,10 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import no.jonasandersen.admin.user.User;
@@ -33,6 +35,17 @@ class UserDbo {
   private String password;
 
   private boolean enabled;
+
+  @OneToMany(mappedBy = "owner", orphanRemoval = true)
+  private Set<ApiTokensDbo> apiTokens = new LinkedHashSet<>();
+
+  public Set<ApiTokensDbo> getApiTokens() {
+    return apiTokens;
+  }
+
+  public void setApiTokens(Set<ApiTokensDbo> apiTokens) {
+    this.apiTokens = apiTokens;
+  }
 
   public UserDbo() {}
 

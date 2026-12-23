@@ -10,6 +10,8 @@ tags:
     description: "For server status"
   - name: "User"
     description: "Users"
+  - name: "API Tokens"
+    description: "Manage the authenticated user's API tokens"
 
 paths:
   /ping:
@@ -37,7 +39,79 @@ paths:
             application/json:
               schema:
                 $ref: user-response.yaml
+  /api-tokens:
+    post:
+      tags: [ API Tokens ]
+      description: Creates an API token for the authenticated user. The token secret is returned only once.
+      operationId: createApiToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateApiTokenRequest'
+      responses:
+        '201':
+          description: The token was created. Its secret is returned only in this response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateApiTokenResponse'
+        '400':
+          description: The token name or expiration is invalid.
+        '401':
+          description: Authentication is required.
+  /api-tokens/{tokenId}:
+    delete:
+      tags: [ API Tokens ]
+      description: Deletes a token owned by the authenticated user.
+      operationId: deleteApiToken
+      parameters:
+        - name: tokenId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: The token was deleted.
+        '401':
+          description: Authentication is required.
+        '404':
+          description: No token with that ID is owned by the authenticated user.
 components:
-  schemas: { }
+  schemas:
+    CreateApiTokenRequest:
+      type: object
+      required: [ name, expiresAt ]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: A display name for the token.
+        expiresAt:
+          type: string
+          format: date-time
+          description: The time after which the token is no longer valid.
+    CreateApiTokenResponse:
+      type: object
+      required: [ id, name, token, createdAt, expiresAt ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        token:
+          type: string
+          description: The opaque token secret. It cannot be retrieved again after this response.
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
   examples: { }
   parameters: { }
