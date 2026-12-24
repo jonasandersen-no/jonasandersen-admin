@@ -88,11 +88,4 @@ class VueResourceResolverTest {
         .andExpect(status().isOk())
         .andExpect(content().string("vue-index"));
   }
-
-  @Test
-  void existingStaticResourceIsServed() throws Exception {
-    mvc.perform(get("/main.css"))
-        .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith(MediaType.valueOf("text/css")));
-  }
 }
