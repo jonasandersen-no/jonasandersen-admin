@@ -9,27 +9,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import no.jonasandersen.admin.adapter.in.web.TemperatureController;
 import no.jonasandersen.admin.application.port.StoreMeasurement;
-import no.jonasandersen.admin.user.adapter.in.web.GlobalControllerAdvice;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.cache.CacheManager;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(
-    controllers = {VueIndexHtmlController.class, TemperatureController.class},
-    excludeFilters =
-    @ComponentScan.Filter(
-        type = FilterType.ASSIGNABLE_TYPE,
-        classes = GlobalControllerAdvice.class))
+@WebMvcTest(controllers = {VueIndexHtmlController.class, TemperatureController.class})
 @AutoConfigureMockMvc(addFilters = false)
 @Import(MvcConfig.class)
 class VueResourceResolverTest {

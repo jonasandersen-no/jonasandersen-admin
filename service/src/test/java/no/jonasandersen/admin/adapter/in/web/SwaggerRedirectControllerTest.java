@@ -4,19 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
-class IndexControllerTest {
+class SwaggerRedirectControllerTest {
 
-  private final MockMvcTester mvc = MockMvcTester.of(IndexController.class);
-
-  @Test
-  void indexPageReturnsStatus200() {
-    mvc.get().uri("/")
-        .assertThat()
-        .hasStatus(HttpStatus.OK)
-        .model()
-        .extracting("attribute")
-        .isEqualTo("value");
-  }
+  private final MockMvcTester mvc = MockMvcTester.of(SwaggerRedirectController.class);
 
   @Test
   void swaggerUiReturnsStatus302() {
