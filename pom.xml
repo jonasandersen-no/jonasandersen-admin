@@ -15,7 +15,6 @@
 
   <modules>
     <module>service</module>
-    <module>api-contract</module>
   </modules>
   <url />
   <licenses>
