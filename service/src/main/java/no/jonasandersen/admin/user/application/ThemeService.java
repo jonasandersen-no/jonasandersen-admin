@@ -4,15 +4,15 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
-import no.jonasandersen.admin.user.application.port.UserSettingsRepository;
 import no.jonasandersen.admin.domain.Theme;
+import no.jonasandersen.admin.user.application.port.UserSettingsRepository;
 import no.jonasandersen.admin.user.domain.Username;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ThemeService {
 
-  public static final Theme DEFAULT_THEME = new Theme("light");
+  public static final Theme DEFAULT_THEME = new Theme("system");
   private static final Logger log = LoggerFactory.getLogger(ThemeService.class);
   private final UserSettingsRepository userSettingsRepository;
 

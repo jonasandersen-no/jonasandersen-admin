@@ -16,7 +16,7 @@ class ThemeServiceTest {
 
     Theme theme = service.findTheme(new Username("unknown"));
 
-    assertThat(theme).isEqualTo(ThemeService.DEFAULT_THEME);
+    assertThat(theme).isEqualTo(Theme.from("system"));
   }
 
   @Test

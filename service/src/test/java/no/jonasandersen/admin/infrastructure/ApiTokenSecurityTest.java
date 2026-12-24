@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -12,12 +13,15 @@ import java.util.List;
 import java.util.Map;
 import javax.sql.DataSource;
 import no.jonasandersen.admin.infrastructure.AdminProperties.WebAuthn;
+import no.jonasandersen.admin.user.adapter.in.web.ThemeController;
+import no.jonasandersen.admin.user.application.ThemeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -116,6 +120,41 @@ class ApiTokenSecurityTest {
         .andExpect(content().string("public"));
   }
 
+  @Test
+  void themeIsScopedToAuthenticatedUserAndSupportsBearerAndBrowserSessions() throws Exception {
+    mockMvc.perform(get("/api/theme")).andExpect(status().isUnauthorized());
+    mockMvc.perform(get("/api/theme").header("Authorization", "Bearer user-token"))
+        .andExpect(status().isOk()).andExpect(content().json("{\"theme\":\"system\"}"));
+    mockMvc.perform(put("/api/theme").header("Authorization", "Bearer user-token")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"theme\":\"dark\"}"))
+        .andExpect(status().isOk()).andExpect(content().json("{\"theme\":\"dark\"}"));
+    mockMvc.perform(get("/api/theme").with(user("browser@example.com")))
+        .andExpect(status().isOk()).andExpect(content().json("{\"theme\":\"system\"}"));
+    mockMvc.perform(put("/api/theme").with(user("browser@example.com"))
+            .contentType(MediaType.APPLICATION_JSON).content("{\"theme\":\"light\"}"))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(put("/api/theme").with(user("browser@example.com")).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content("{\"theme\":\"light\"}"))
+        .andExpect(status().isOk()).andExpect(content().json("{\"theme\":\"light\"}"));
+    mockMvc.perform(get("/api/theme").header("Authorization", "Bearer user-token"))
+        .andExpect(status().isOk()).andExpect(content().json("{\"theme\":\"dark\"}"));
+    mockMvc.perform(put("/api/theme").header("Authorization", "Bearer user-token")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"theme\":\"system\"}"))
+        .andExpect(status().isOk()).andExpect(content().json("{\"theme\":\"system\"}"));
+    mockMvc.perform(get("/api/theme").header("Authorization", "Bearer user-token"))
+        .andExpect(status().isOk()).andExpect(content().json("{\"theme\":\"system\"}"));
+  }
+
+  @Test
+  void themeRejectsMissingNullAndInvalidValues() throws Exception {
+    for (String body : List.of("{}", "{\"theme\":null}", "{\"theme\":\"blue\"}",
+        "{\"theme\":\"DARK\"}", "{\"theme\":1}", "null")) {
+      mockMvc.perform(put("/api/theme").header("Authorization", "Bearer user-token")
+              .contentType(MediaType.APPLICATION_JSON).content(body))
+          .andExpect(status().isBadRequest());
+    }
+  }
+
   @RestController
   static class TestApiController {
 
@@ -157,6 +196,11 @@ class ApiTokenSecurityTest {
     @Bean
     TestApiController testApiController() {
       return new TestApiController();
+    }
+
+    @Bean
+    ThemeController themeController() {
+      return new ThemeController(ThemeService.configureForTest());
     }
 
     @Bean

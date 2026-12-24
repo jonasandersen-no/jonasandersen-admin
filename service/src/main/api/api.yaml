@@ -12,6 +12,8 @@ tags:
     description: "Users"
   - name: "API Tokens"
     description: "Manage the authenticated user's API tokens"
+  - name: "Theme"
+    description: "Manage the authenticated user's theme preference"
 
 paths:
   /ping:
@@ -39,6 +41,47 @@ paths:
             application/json:
               schema:
                 $ref: user-response.yaml
+  /theme:
+    get:
+      tags: [ Theme ]
+      description: Returns the authenticated user's theme preference, defaulting to system.
+      operationId: getTheme
+      security:
+        - sessionCookie: [ ]
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: The user's theme preference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThemePreference'
+        '401':
+          description: Authentication is required.
+    put:
+      tags: [ Theme ]
+      description: Saves the authenticated user's theme preference. Browser sessions require a CSRF token.
+      operationId: putTheme
+      security:
+        - sessionCookie: [ ]
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThemePreference'
+      responses:
+        '200':
+          description: The saved theme preference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThemePreference'
+        '400':
+          description: The theme preference is missing or invalid.
+        '401':
+          description: Authentication is required or the authenticated user no longer exists.
   /api-tokens:
     get:
       tags: [ API Tokens ]
@@ -93,7 +136,23 @@ paths:
         '404':
           description: No token with that ID is owned by the authenticated user.
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+    bearerAuth:
+      type: http
+      scheme: bearer
   schemas:
+    ThemePreference:
+      type: object
+      required: [ theme ]
+      properties:
+        theme:
+          type: string
+          enum: [ system, light, dark ]
+          description: System follows the device preference; light and dark override it.
     GetApiTokenResponses:
       type: array
       items:
