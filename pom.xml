@@ -125,12 +125,6 @@
         <artifactId>testcontainers-junit4-mock</artifactId>
         <version>${testcontainers-mock.version}</version>
       </dependency>
-
-      <dependency>
-        <groupId>no.jonasandersen.admin</groupId>
-        <artifactId>api-contract</artifactId>
-        <version>${project.version}</version>
-      </dependency>
     </dependencies>
   </dependencyManagement>
 
